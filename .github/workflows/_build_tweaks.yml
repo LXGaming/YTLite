@@ -33,6 +33,16 @@ on:
         required: true
         default: false
 
+      enable_frida:
+        type: boolean
+        required: true
+        default: false
+
+      frida_version:
+        type: string
+        required: false
+        default: ""
+
       tweak_version:
         type: string
         required: false
@@ -101,6 +111,12 @@ jobs:
             echo "::error::Validation failed: The file is not a valid DEB file. Detected type: $file_type."
             exit 1
           fi
+
+      - name: Download Frida
+        if: ${{ inputs.enable_frida && inputs.frida_version != '' }}
+        run: |
+          wget "https://github.com/frida/frida/releases/download/${{ inputs.frida_version }}/frida-gadget-${{ inputs.frida_version }}-ios-universal.dylib.gz" --no-verbose -O frida-gadget.dylib.gz
+          gunzip frida-gadget.dylib.gz
 
       - name: Clone YouTubeHeader
         if: ${{ inputs.enable_youpip || inputs.enable_ytuhd || inputs.enable_yq || inputs.enable_ryd || inputs.enable_ytabc || inputs.enable_demc }}
@@ -219,5 +235,6 @@ jobs:
           path: |
             *.deb
             *.appex
+            *.dylib
           if-no-files-found: ignore
           retention-days: 1
